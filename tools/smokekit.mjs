@@ -27,9 +27,10 @@ export async function hand(page) {
  * @param {object} options
  * @param {string} options.root folder to serve @param {string} [options.path] the game's page in it
  * @param {Record<string, string>} [options.cdn] address prefix -> local folder, for pages that load libraries from a CDN
+ * @param {string[]} [options.block] address prefixes that never answer, web fonts for example @param {RegExp} [options.ignore] console errors to expect
  * @param {string} [options.shots] folder for screenshots; without it `shot` does nothing
  */
-export async function createSmoke({ root, path: page = '', cdn = {}, shots }) {
+export async function createSmoke({ root, path: page = '', cdn = {}, block = [], ignore, shots }) {
   let url = '';
   const server = await serve(root, {
     // a page that embeds the game from another origin, the way itch.io does
@@ -44,6 +45,7 @@ export async function createSmoke({ root, path: page = '', cdn = {}, shots }) {
   let failed = 0;
   return {
     url,
+    browser,
     /** The game inside another origin. */
     portal: server.url.replace('127.0.0.1', 'localhost') + 'portal',
     /** Requests that left our own server. */
@@ -57,7 +59,7 @@ export async function createSmoke({ root, path: page = '', cdn = {}, shots }) {
       const context = await browser.newContext(device);
       const p = await context.newPage();
       const errors = [];
-      p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+      p.on('console', (m) => { if (m.type() === 'error' && !ignore?.test(m.text())) errors.push(m.text()); });
       p.on('pageerror', (e) => errors.push(String(e.stack || e)));
       p.on('request', (r) => { if (/^https?:/.test(r.url()) && !r.url().startsWith(server.url) && !r.url().startsWith(server.url.replace('127.0.0.1', 'localhost'))) external.add(r.url()); });
       for (const [prefix, folder] of Object.entries(cdn)) {
@@ -67,6 +69,7 @@ export async function createSmoke({ root, path: page = '', cdn = {}, shots }) {
           return route.fulfill({ status: 200, contentType: file.endsWith('.css') ? 'text/css' : 'text/javascript', body: fs.readFileSync(file) });
         });
       }
+      for (const prefix of block) await p.route(`${prefix}**`, (route) => route.abort());
       if (init) await p.addInitScript(init);
       await p.goto(address + query);
       if (ready) await p.waitForFunction(ready, null, { timeout: 15000 });
