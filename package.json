@@ -1,0 +1,45 @@
+{
+  "name": "kosmotron",
+  "version": "0.1.0",
+  "description": "The shared base of Tidesson Communications' three.js games: FSR upscaling, quality governor, keyboard, gamepad and touch input, synth sound, saved options, itch.io release build",
+  "license": "MPL-2.0",
+  "type": "module",
+  "homepage": "https://github.com/symphonic-navigator/kosmotron",
+  "repository": "github:symphonic-navigator/kosmotron",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.js",
+    "./kosmotron.css": "./src/kosmotron.css",
+    "./build": "./tools/build.mjs",
+    "./smoke": "./tools/smokekit.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": ["src", "tools/build.mjs", "tools/page.mjs", "tools/smokekit.mjs", "tools/server.mjs", "tools/serve.mjs", "licenses"],
+  "bin": { "kosmotron-serve": "tools/serve.mjs" },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "node tools/serve.mjs",
+    "example": "node examples/orb-run/build.mjs",
+    "smoke": "node tools/smoke.mjs",
+    "smoke:dist": "node examples/orb-run/build.mjs && node tools/smoke.mjs --dist"
+  },
+  "peerDependencies": {
+    "esbuild": ">=0.24",
+    "fflate": "^0.8.0",
+    "playwright": "^1.48.0",
+    "three": ">=0.170.0 <1"
+  },
+  "peerDependenciesMeta": {
+    "esbuild": { "optional": true },
+    "fflate": { "optional": true },
+    "playwright": { "optional": true }
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "playwright": "^1.48.0",
+    "three": "0.170.0"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "pnpm": { "onlyBuiltDependencies": ["esbuild"] }
+}

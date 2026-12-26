@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orb Run</title>
+<link rel="icon" href="data:,">
+<!-- build:dev (the release build replaces this block with bundled files) -->
+<link rel="stylesheet" href="../../src/kosmotron.css">
+<script type="importmap">
+{ "imports": {
+  "three": "../../node_modules/three/build/three.module.js",
+  "three/addons/": "../../node_modules/three/examples/jsm/",
+  "kosmotron": "../../src/index.js"
+} }
+</script>
+<!-- /build:dev -->
+<style>
+  body { background: #05020f; color: #cfe6ff; font: 700 clamp(13px, 2.2vw, 20px)/1.5 monospace; }
+  #hud { position: fixed; top: 12px; left: 0; right: 0; text-align: center; pointer-events: none; }
+  #menu { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6em; text-align: center; }
+  .playing #menu { display: none; }
+  h1 { margin: 0; font-size: 3em; line-height: 1; color: #ff5aa8; text-shadow: 0 0 .5em #ff5aa8; }
+  button { min-width: 44px; min-height: 44px; padding: 0 1em; border: 2px solid #2ee6ff; background: none; color: inherit; font: inherit; }
+</style>
+</head>
+<body>
+<canvas id="game" class="game"></canvas>
+<div id="hud"></div>
+<div id="menu">
+  <h1 id="title">ORB RUN</h1>
+  <div id="message"></div>
+  <div class="keys-only">WASD OR LEFT STICK: MOVE &middot; SPACE OR A: DASH &middot; ESC: PAUSE</div>
+  <div class="touch-only">ONE THUMB: MOVE &middot; OTHER THUMB: DASH</div>
+  <button data-ui="play">PLAY</button>
+  <div><button data-ui="graphics"></button> <button data-ui="fps"></button></div>
+  <small data-version></small>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
