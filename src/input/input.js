@@ -113,10 +113,12 @@ export function createInput({ actions, move, utility = [], capture = [], target 
       merged.clear();
       for (const k of keys) merged.add(k);
       for (const k of latched) merged.add(k);
-      latched.clear();
       const state = map.merge(merged, pad, touchSource ? touchSource() : null);
       state.pressed = {};
-      for (const name of map.names) state.pressed[name] = state[name] && !last[name];
+      // a new key press counts even if the action was on in the poll before: on a slow machine two taps can fall into two
+      // frames in a row
+      for (const name of map.names) state.pressed[name] = state[name] && (!last[name] || map.keysOf[name].some((k) => latched.has(k)));
+      latched.clear();
       last = state;
       return state;
     },
