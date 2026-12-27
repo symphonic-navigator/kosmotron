@@ -101,11 +101,15 @@ async function phoneHeldSideways() {
   await shot(page, 'phone');
   await fingers.up('right'); await fingers.up('left');
   check('letting go lets go', await g(() => { const s = __game.touch.state(); return s.x === 0 && !s.dash; }));
+  // the window can only be turned outside fullscreen, and play() would go back into it
+  const full = await g(() => { __game.options.fullscreen = false; return !!document.fullscreenElement; });
+  if (full) {
+    await g(() => document.exitFullscreen());
+    check('leaving fullscreen pauses', await until(page, () => __game.state === 'pause'));
+    await g(() => __game.play());
+  }
   await page.tap('.touch-pause');
   check('the pause button pauses', await until(page, () => __game.state === 'pause'));
-  await g(() => __game.play());
-  await g(() => document.exitFullscreen?.().catch(() => {}));
-  await page.waitForTimeout(300);
   await g(() => __game.play()); await page.setViewportSize({ width: 390, height: 844 });
   check('turning the phone upright pauses', await until(page, () => __game.state === 'pause'));
   check('no errors on the phone', errors.length === 0, errors.join(' | '));

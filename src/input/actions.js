@@ -49,6 +49,8 @@ export function createActionMap(actions, move = DEFAULT_MOVE) {
 
   return {
     names,
+    /** The keys of each action. */
+    keysOf: Object.fromEntries(list.map((a) => [a.name, a.keys])),
     /** Every key with a job in the game. */
     keys: new Set([...Object.values(directions).flat(), ...list.flatMap((a) => a.keys)]),
     /**

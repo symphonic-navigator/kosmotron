@@ -32,6 +32,13 @@ test('a tap shorter than a frame still counts, and "pressed" lasts one poll', ()
   assert.equal(input.poll().pressed.fire, true);
   s = input.poll(); assert.equal(s.fire, true); assert.equal(s.pressed.fire, false);
 });
+test('two quick taps are two presses, even when each falls into a frame of its own', () => {
+  const t = new EventTarget(); const input = make(t);
+  const tap = () => { press(t, 'keydown', { code: 'Space', key: ' ' }); press(t, 'keyup', { code: 'Space', key: ' ' }); };
+  tap(); assert.equal(input.poll().pressed.fire, true);
+  tap(); assert.equal(input.poll().pressed.fire, true);
+  assert.equal(input.poll().pressed.fire, false);
+});
 test('losing the focus lets go of every key', () => {
   const t = new EventTarget(); const input = make(t);
   press(t, 'keydown', { code: 'Space', key: ' ' }); t.dispatchEvent(new Event('blur'));
